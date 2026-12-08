@@ -1,0 +1,26 @@
+README.md
+  s_eb8cb49a781127::t_1303561500622d 13-20
+.github/workflows/container.yml
+  s_eb8cb49a781127::t_7b92d40c2f591b 156-251
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "672b634471cea32f8b9a3b9965c57ea6017875b4",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_eb8cb49a781127": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a5f6f60b-650e-440c-aea4-f45337eaa7fd",
+        "model": "grok-4.7"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
