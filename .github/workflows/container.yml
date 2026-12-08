@@ -27,7 +27,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        EXIST_BASE: [6.2.0, 6.4.0, release, latest]
+        include:
+          - EXIST_BASE: "6.2.0"
+          - EXIST_BASE: "6.4.0"
+          - EXIST_BASE: "release"
+          - EXIST_BASE: "latest"
+          - EXIST_BASE: "6.4.1"
+            PUBLISHER_LIB_VERSION: "4.0.4"
+            ROUTER_VERSION: "1.13.1"
+          - EXIST_BASE: "6.4.1"
+            PUBLISHER_LIB_VERSION: "6.1.2"
+            ROUTER_VERSION: "1.13.1"
     # NOTE (DP): Test on PRs and pushes
     if: github.ref == 'refs/heads/main' || github.base_ref ==  'main'
     steps:
@@ -52,13 +62,15 @@ jobs:
         run: docker image ls
 
       # BUILD
-      - name: Build default images for testing on CI
+      - name: Build image for testing on CI
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile
           build-args: |
             EXIST_BASE=${{ matrix.EXIST_BASE }}
+            ${{ matrix.PUBLISHER_LIB_VERSION && format('PUBLISHER_LIB_VERSION={0}', matrix.PUBLISHER_LIB_VERSION) || '' }}
+            ${{ matrix.ROUTER_VERSION && format('ROUTER_VERSION={0}', matrix.ROUTER_VERSION) || '' }}
           load: true
           tags: ${{ env.TEST_TAG }}
           # cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:buildcache
@@ -109,7 +121,7 @@ jobs:
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
-          label: |
+          labels: |
             maintainer=duncdrum
             org.opencontainers.image.title=TEIpublisher app base
             org.opencontainers.image.description=Base image for Tei_Publisher generated apps
@@ -146,6 +158,96 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           # cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:buildcache
           # cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:buildcache,mode=max
+
+      - name: Generate artifact attestation
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  publish-editions:
+    name: Publish edition tags
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/tags/v*'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - EXIST_BASE: "6.4.1"
+            generation: "9"
+            PUBLISHER_LIB_VERSION: "4.0.4"
+            ROUTER_VERSION: "1.13.1"
+            tags: |
+              type=raw,value=tp9-e6.4.1
+              type=raw,value=tp9
+          - EXIST_BASE: "6.4.1"
+            generation: "10,11"
+            PUBLISHER_LIB_VERSION: "6.1.2"
+            ROUTER_VERSION: "1.13.1"
+            tags: |
+              type=raw,value=tp10-e6.4.1
+              type=raw,value=tp10
+              type=raw,value=tp11-e6.4.1
+              type=raw,value=tp11
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: linux/amd64,linux/arm64
+
+      - name: Make buildkit default
+        uses: docker/setup-buildx-action@v4
+        id: buildx
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: ${{ matrix.tags }}
+          labels: |
+            maintainer=duncdrum
+            org.opencontainers.image.title=TEIpublisher app base
+            org.opencontainers.image.description=Base image for Tei_Publisher generated apps
+            org.opencontainers.image.vendor=Jinntec
+            org.opencontainers.image.version=${{ matrix.EXIST_BASE }}
+            dev.jinntec.exist.version=${{ matrix.EXIST_BASE }}
+            dev.jinntec.tp.generation=${{ matrix.generation }}
+            dev.jinntec.publisher-lib.version=${{ matrix.PUBLISHER_LIB_VERSION }}
+            dev.jinntec.roaster.version=${{ matrix.ROUTER_VERSION }}
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push edition image
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            EXIST_BASE=${{ matrix.EXIST_BASE }}
+            PUBLISHER_LIB_VERSION=${{ matrix.PUBLISHER_LIB_VERSION }}
+            ROUTER_VERSION=${{ matrix.ROUTER_VERSION }}
+          builder: ${{ steps.buildx.outputs.name }}
+          push: true
+          sbom: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
 
       - name: Generate artifact attestation
         uses: actions/attest@v4
