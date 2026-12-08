@@ -1,0 +1,30 @@
+test/02-conf-test.bats
+  s_eb8cb49a781127::t_7e861e4f291825 46-72
+xslt/conf-transform.xsl
+  s_eb8cb49a781127::t_7e861e4f291825 22-24,40-42,69-73,75,77-90,92-95,97-103
+.github/workflows/container.yml
+  s_eb8cb49a781127::t_7e861e4f291825 30,83
+README.md
+  s_eb8cb49a781127::t_7e861e4f291825 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "04432f3f32afe6132f7f6b986242b13ce39e69fb",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_eb8cb49a781127": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a5f6f60b-650e-440c-aea4-f45337eaa7fd",
+        "model": "grok-4.7"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
