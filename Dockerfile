@@ -22,8 +22,10 @@ RUN xsltproc web-transform.xsl web.xml > web_prod.xml
 
 FROM duncdrum/existdb:${EXIST_BASE}-nonroot-slim
 
+# Defaults match TEI Publisher 10 and 11. TP 9 overrides the library to 4.0.4.
+# Roaster stays on 1.x: those apps declare semver 1.
 ARG PUBLISHER_LIB_VERSION=6.1.2
-ARG ROUTER_VERSION=2.1.4
+ARG ROUTER_VERSION=1.13.1
 ARG TEMPLATING_VERSION=1.2.1
 
 ARG USR=nonroot:nonroot
