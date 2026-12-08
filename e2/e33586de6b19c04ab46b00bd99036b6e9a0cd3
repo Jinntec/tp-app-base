@@ -1,0 +1,26 @@
+README.md
+  s_eb8cb49a781127::t_a0f2973f8a1684 8
+  s_eb8cb49a781127::t_4dbcb1237a0b7c 57
+  s_eb8cb49a781127::t_e80e5140a97f27 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e2e33586de6b19c04ab46b00bd99036b6e9a0cd3",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_eb8cb49a781127": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a5f6f60b-650e-440c-aea4-f45337eaa7fd",
+        "model": "grok-4.7"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
