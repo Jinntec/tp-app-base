@@ -1,0 +1,19 @@
+Dockerfile
+  s_eb8cb49a781127::t_aaf560ec61b76b 25-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "77b06d4a2d356b683f68af353702b8cb16d3881f",
+  "prompts": {},
+  "sessions": {
+    "s_eb8cb49a781127": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a5f6f60b-650e-440c-aea4-f45337eaa7fd",
+        "model": "grok-4.7"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
