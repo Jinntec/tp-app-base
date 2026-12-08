@@ -43,10 +43,33 @@
 
 @test "jndi, mail and sql modules are disabled" {
   conf=$(docker cp exist:/exist/etc/conf.xml - | tar -xO 2>/dev/null)
-  for uri in jndi mail sql; do
-    line=$(printf '%s\n' "$conf" | grep "xquery/${uri}\"" | head -1)
-    echo "$line" | grep -q 'enabled="no"'
-  done
+  CONF="$conf" python3 - <<'PY'
+import os
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.fromstring(os.environ["CONF"])
+modules = list(root.iter("module"))
+v7 = any("enabled" in module.attrib for module in modules)
+uris = (
+    "http://exist-db.org/xquery/jndi",
+    "http://exist-db.org/xquery/mail",
+    "http://exist-db.org/xquery/sql",
+)
+by_uri = {module.attrib.get("uri"): module for module in modules}
+failed = False
+for uri in uris:
+    module = by_uri.get(uri)
+    if v7:
+        if module is None or module.attrib.get("enabled") != "no":
+            print(uri + " is not enabled=\"no\"")
+            failed = True
+    elif module is not None:
+        print(uri + " is still listed")
+        failed = True
+if failed:
+    sys.exit(1)
+PY
 }
 
 @test "XXE mitigation is active" {

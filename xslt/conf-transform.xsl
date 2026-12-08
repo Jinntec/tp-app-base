@@ -19,7 +19,9 @@
     4. Disables the lock table
     5. Disables RESTXQ extension modules by commenting them out
     6. Disables RESTXQ startup trigger by commenting it out
-    7. Disables the JNDI, mail, and SQL extension modules
+    7. Disables the JNDI, mail, and SQL extension modules.
+       eXist 6 ignores enabled and loads every listed module, so those entries are removed.
+       eXist 7 registers modules that are not listed, and enabled="no" is what suppresses them.
     -->
 
     <xsl:output method="xml" indent="yes" omit-xml-declaration="no" />
@@ -34,6 +36,9 @@
     <xsl:variable
         name="secure-processing"
     >http://javax.xml.XMLConstants/feature/secure-processing</xsl:variable>
+
+    <!-- eXist 7 is the first release that honors enabled on module entries. -->
+    <xsl:variable name="module-enabled-supported" select="boolean(//module[@enabled])" />
 
     <!-- Ensure Java binding is disabled - match at any depth -->
     <xsl:template match="xquery | */xquery | */*/xquery">
@@ -61,20 +66,41 @@
         </xsl:copy>
     </xsl:template>
 
-    <!-- Disable extension modules that reach outside the database and are unused by TEI Publisher -->
+    <!--
+      JNDI, mail, and SQL reach outside the database and TEI Publisher does not use them.
+      eXist 6 loads a module whenever its entry is present. eXist 7 also loads modules
+      discovered on the classpath, unless an entry sets enabled="no".
+    -->
     <xsl:template
-        match="module[@uri='http://exist-db.org/xquery/jndi' or @uri='http://exist-db.org/xquery/mail' or @uri='http://exist-db.org/xquery/sql'] |
-                         */module[@uri='http://exist-db.org/xquery/jndi' or @uri='http://exist-db.org/xquery/mail' or @uri='http://exist-db.org/xquery/sql'] |
-                         */*/module[@uri='http://exist-db.org/xquery/jndi' or @uri='http://exist-db.org/xquery/mail' or @uri='http://exist-db.org/xquery/sql']"
+        match="module[@uri='http://exist-db.org/xquery/jndi' or @uri='http://exist-db.org/xquery/mail' or @uri='http://exist-db.org/xquery/sql']"
     >
+        <xsl:if test="$module-enabled-supported">
+            <xsl:copy>
+                <xsl:for-each select="@*">
+                    <xsl:if test="name() != 'enabled'">
+                        <xsl:copy-of select="." />
+                    </xsl:if>
+                </xsl:for-each>
+                <xsl:attribute name="enabled">no</xsl:attribute>
+                <xsl:apply-templates select="node()" />
+            </xsl:copy>
+        </xsl:if>
+    </xsl:template>
+
+    <xsl:template match="builtin-modules">
         <xsl:copy>
-            <xsl:for-each select="@*">
-                <xsl:if test="name() != 'enabled'">
-                    <xsl:copy-of select="." />
+            <xsl:apply-templates select="@* | node()" />
+            <xsl:if test="$module-enabled-supported">
+                <xsl:if test="not(module[@uri='http://exist-db.org/xquery/jndi'])">
+                    <module uri="http://exist-db.org/xquery/jndi" enabled="no" />
                 </xsl:if>
-            </xsl:for-each>
-            <xsl:attribute name="enabled">no</xsl:attribute>
-            <xsl:apply-templates select="node()" />
+                <xsl:if test="not(module[@uri='http://exist-db.org/xquery/mail'])">
+                    <module uri="http://exist-db.org/xquery/mail" enabled="no" />
+                </xsl:if>
+                <xsl:if test="not(module[@uri='http://exist-db.org/xquery/sql'])">
+                    <module uri="http://exist-db.org/xquery/sql" enabled="no" />
+                </xsl:if>
+            </xsl:if>
         </xsl:copy>
     </xsl:template>
 

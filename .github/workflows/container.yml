@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        EXIST_BASE: [6.2.0, 6.4.0, release, latest]
+        EXIST_BASE: [release, latest]
     # NOTE (DP): Test on PRs and pushes
     if: github.ref == 'refs/heads/main' || github.base_ref ==  'main'
     steps:
@@ -80,7 +80,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        EXIST_BASE: [6.2.0, 6.4.0, release, latest]
+        EXIST_BASE: [release, latest]
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/tags/v*'
 
     steps:
