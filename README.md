@@ -5,12 +5,21 @@ Base image for Tei_Publisher generated apps, without autodeployed stock apps, bu
 Automatic builds run daily on CI. Images are published to GitHubs container Registry. To pull:
 
 ```shell
-docker pull ghcr.io/jinntec/base:main
+docker pull ghcr.io/jinntec/base:tp11-e6.4.1
 ```
 
 ## Tagging Scheme
 
-TODO:
+Kommodo pins a TEI Publisher generation and the resolved eXist version:
+
+- `ghcr.io/jinntec/base:tp9-e6.4.1` with floating tag `tp9`
+- `ghcr.io/jinntec/base:tp10-e6.4.1` and `ghcr.io/jinntec/base:tp11-e6.4.1`, with floating tags `tp10` and `tp11`
+
+TP 10 and 11 are the same image: `tei-publisher-lib` 6.1.2 and roaster 1.13.1. TP 9 is a separate build with `tei-publisher-lib` 4.0.4 and the same roaster. Templating is 1.2.1 on both.
+
+`org.opencontainers.image.version` is the eXist version. `dev.jinntec.tp.generation` is `9` or `10,11`.
+
+CI tests eXist `6.2.0`, `6.4.0`, `release`, and `latest` with the Dockerfile defaults, and both edition builds on eXist `6.4.1`. `release` and `latest` are moving tags, not edition pins.
 
 ## Configuration Changes
 
@@ -45,7 +54,7 @@ See the [Dockerfile](https://github.com/Jinntec/tp-app-base/blob/main/Dockerfile
 Publish ports on loopback when the container runs directly on a machine:
 
 ```shell
-docker run -d --name exist -p 127.0.0.1:8080:8080 -p 127.0.0.1:8443:8443 ghcr.io/jinntec/base:release
+docker run -d --name exist -p 127.0.0.1:8080:8080 -p 127.0.0.1:8443:8443 ghcr.io/jinntec/base:tp11-e6.4.1
 ```
 
 Do not set `jetty.host=127.0.0.1` in the image. Jetty must listen on the container address so published ports and a reverse proxy on the Docker network can reach it. For production, leave `8080` unpublished on the host and let the proxy forward only the application paths.
