@@ -31,7 +31,7 @@ The image build rewrites `conf.xml` and `web.xml` before the server starts.
 - XML-RPC rejects the guest user, including requests that send no credentials.
 - RESTXQ, its servlet, and its startup trigger are removed.
 - Java binding is off. External entities are off, and the entity resolver is disabled.
-- The JNDI, mail, and SQL extension modules are set to `enabled="no"`.
+- The JNDI, mail, and SQL extension modules are not loaded. eXist 6 drops those entries. eXist 7 sets `enabled="no"`, which also suppresses modules the server registers on its own.
 - The lock table is disabled.
 
 `file`, `process`, and `http-client` stay enabled. TEI Publisher uses `file` and `process` for LaTeX export, and `http-client` for IIIF and NLP.
