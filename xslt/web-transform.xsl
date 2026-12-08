@@ -53,6 +53,23 @@
     <param-value>disabled</param-value>
   </xsl:template>
 
+  <xsl:template match="javaee:init-param[javaee:param-name='useDefaultUser']/javaee:param-value">
+    <param-value>false</param-value>
+  </xsl:template>
+
+  <!-- Java EE: ensure XML-RPC does not fall back to guest -->
+  <xsl:template match="javaee:servlet[javaee:servlet-name='org.exist.xmlrpc.RpcServlet']">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" />
+      <xsl:if test="not(javaee:init-param[javaee:param-name='useDefaultUser'])">
+        <init-param>
+          <param-name>useDefaultUser</param-name>
+          <param-value>false</param-value>
+        </init-param>
+      </xsl:if>
+    </xsl:copy>
+  </xsl:template>
+
   <!-- Jakarta EE: patch EXistServlet -->
   <xsl:template match="jakartaee:servlet[jakartaee:servlet-name='EXistServlet']">
     <xsl:copy>
@@ -89,6 +106,23 @@
 
   <xsl:template match="jakartaee:init-param[jakartaee:param-name='xupdate-submission']/jakartaee:param-value">
     <param-value>disabled</param-value>
+  </xsl:template>
+
+  <xsl:template match="jakartaee:init-param[jakartaee:param-name='useDefaultUser']/jakartaee:param-value">
+    <param-value>false</param-value>
+  </xsl:template>
+
+  <!-- Jakarta EE: ensure XML-RPC does not fall back to guest -->
+  <xsl:template match="jakartaee:servlet[jakartaee:servlet-name='org.exist.xmlrpc.RpcServlet']">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" />
+      <xsl:if test="not(jakartaee:init-param[jakartaee:param-name='useDefaultUser'])">
+        <init-param>
+          <param-name>useDefaultUser</param-name>
+          <param-value>false</param-value>
+        </init-param>
+      </xsl:if>
+    </xsl:copy>
   </xsl:template>
 
   <!-- Comment out RestXqServlet and its mapping (JavaEE & JakartaEE) -->

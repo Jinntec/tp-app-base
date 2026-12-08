@@ -23,8 +23,31 @@ The images modify exist to enhance security and performance for production uses.
 
 Further desirable settings can be found among the official [ansible roles](https://github.com/eXist-db/existdb-ansible-role).
 
+## Disabled out of the box
+
+The image build rewrites `conf.xml` and `web.xml` before the server starts.
+
+- XQuery submission over REST requires an authenticated user. XUpdate submission is disabled, and direct REST access is hidden.
+- XML-RPC rejects the guest user, including requests that send no credentials.
+- RESTXQ, its servlet, and its startup trigger are removed.
+- Java binding is off. External entities are off, and the entity resolver is disabled.
+- The JNDI, mail, and SQL extension modules are set to `enabled="no"`.
+- The lock table is disabled.
+
+`file`, `process`, and `http-client` stay enabled. TEI Publisher uses `file` and `process` for LaTeX export, and `http-client` for IIIF and NLP.
+
 ## Expath dependencies
 
 See the [Dockerfile](https://github.com/Jinntec/tp-app-base/blob/main/Dockerfile#L26) for the list of included dependencies.
+
+## Running
+
+Publish ports on loopback when the container runs directly on a machine:
+
+```shell
+docker run -d --name exist -p 127.0.0.1:8080:8080 -p 127.0.0.1:8443:8443 ghcr.io/jinntec/base:release
+```
+
+Do not set `jetty.host=127.0.0.1` in the image. Jetty must listen on the container address so published ports and a reverse proxy on the Docker network can reach it. For production, leave `8080` unpublished on the host and let the proxy forward only the application paths.
 
 ## Use Case

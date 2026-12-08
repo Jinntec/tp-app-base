@@ -19,6 +19,7 @@
     4. Disables the lock table
     5. Disables RESTXQ extension modules by commenting them out
     6. Disables RESTXQ startup trigger by commenting it out
+    7. Disables the JNDI, mail, and SQL extension modules
     -->
 
     <xsl:output method="xml" indent="yes" omit-xml-declaration="no" />
@@ -56,6 +57,23 @@
                 </xsl:if>
             </xsl:for-each>
             <xsl:attribute name="disabled">true</xsl:attribute>
+            <xsl:apply-templates select="node()" />
+        </xsl:copy>
+    </xsl:template>
+
+    <!-- Disable extension modules that reach outside the database and are unused by TEI Publisher -->
+    <xsl:template
+        match="module[@uri='http://exist-db.org/xquery/jndi' or @uri='http://exist-db.org/xquery/mail' or @uri='http://exist-db.org/xquery/sql'] |
+                         */module[@uri='http://exist-db.org/xquery/jndi' or @uri='http://exist-db.org/xquery/mail' or @uri='http://exist-db.org/xquery/sql'] |
+                         */*/module[@uri='http://exist-db.org/xquery/jndi' or @uri='http://exist-db.org/xquery/mail' or @uri='http://exist-db.org/xquery/sql']"
+    >
+        <xsl:copy>
+            <xsl:for-each select="@*">
+                <xsl:if test="name() != 'enabled'">
+                    <xsl:copy-of select="." />
+                </xsl:if>
+            </xsl:for-each>
+            <xsl:attribute name="enabled">no</xsl:attribute>
             <xsl:apply-templates select="node()" />
         </xsl:copy>
     </xsl:template>

@@ -31,6 +31,24 @@
   [ -z "$result" ]
 }
 
+@test "anonymous XML-RPC is prohibited" {
+  result=$(curl -s -H 'Content-Type: text/xml' --data '<?xml version="1.0"?><methodCall><methodName>getVersion</methodName></methodCall>' 'http://127.0.0.1:8080/exist/xmlrpc' | grep -o 'prohibited' | head -1 | tr -d '\n')
+  [ "$result" = "prohibited" ]
+}
+
+@test "guest XML-RPC login is prohibited" {
+  result=$(curl -s -u guest:guest -H 'Content-Type: text/xml' --data '<?xml version="1.0"?><methodCall><methodName>getVersion</methodName></methodCall>' 'http://127.0.0.1:8080/exist/xmlrpc' | grep -o 'prohibited' | head -1 | tr -d '\n')
+  [ "$result" = "prohibited" ]
+}
+
+@test "jndi, mail and sql modules are disabled" {
+  conf=$(docker cp exist:/exist/etc/conf.xml - | tar -xO 2>/dev/null)
+  for uri in jndi mail sql; do
+    line=$(printf '%s\n' "$conf" | grep "xquery/${uri}\"" | head -1)
+    echo "$line" | grep -q 'enabled="no"'
+  done
+}
+
 @test "XXE mitigation is active" {
   result=$(curl -s --location 'http://127.0.0.1:8080/exist/apps/tei-publisher/api/preview' --header 'Content-Type: application/xml' --data-binary @test/fixtures/xxe.xml | grep -o 'nobody' | head -1 | tr -d '\n')
   [ -z "$result" ]
