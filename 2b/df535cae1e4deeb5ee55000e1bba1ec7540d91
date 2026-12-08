@@ -1,0 +1,50 @@
+.codacy/codacy.config.json
+  s_eb8cb49a781127::t_b574edcb0b9ac9 1-693
+.gitignore
+  s_c8e85ad05ec8b9::t_f940ac4c0471b1 11-14
+.codacy/codacy.config.baseline.json
+  s_eb8cb49a781127::t_b574edcb0b9ac9 1-693
+.codacy/.gitignore
+  s_eb8cb49a781127::t_b574edcb0b9ac9 1
+xslt/web-transform.xsl
+  s_eb8cb49a781127::t_04ccde16b2c29d 56-72
+  s_eb8cb49a781127::t_a4d23d1be6cf09 111-127
+test/02-conf-test.bats
+  s_eb8cb49a781127::t_b349f316b3a5f2 34-43
+  s_eb8cb49a781127::t_e609c99a21af9d 44-51
+README.md
+  s_eb8cb49a781127::t_f703b5b594a7b6 26-38
+  s_eb8cb49a781127::t_0f1f1f8da370a9 43-52
+xslt/conf-transform.xsl
+  s_eb8cb49a781127::t_4887b55dfa388e 22
+  s_eb8cb49a781127::t_af8fbd62a85875 64-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2bdf535cae1e4deeb5ee55000e1bba1ec7540d91",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_c8e85ad05ec8b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ace2b30b-e17d-4a46-8865-15dbc8d395a8",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_eb8cb49a781127": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a5f6f60b-650e-440c-aea4-f45337eaa7fd",
+        "model": "grok-4.7"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
